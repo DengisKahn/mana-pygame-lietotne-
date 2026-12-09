@@ -12,8 +12,52 @@ import random
 pygame.init()
 
 # --- 1. IESTATĪJUMI (DROŠI MAINI ŠĪS VĒRTĪBAS!) ---
-PLATUMS = 600
-AUGSTUMS = 400
+PLATUMS = 900
+AUGSTUMS = 900
+
+saraksts=[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],]
+
+saraksts_f=[[False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],
+            [False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,],]
+
+rindas=15
+kollonas=15
+minu_sk=25
+
+koordinatas=[(rindas, kollonas) for r in range(rindas) for k in range(kollonas)]
+
+minu_koordinates=random.sample(koordinatas, minu_sk)
+
+for rinda, kollona in minu_koordinates:
+    saraksts[rinda][kollona] = -1
+
 FONA_KRASA = (25, 30, 45)        # Tumši zils fons (R, G, B)
 SPELETAJA_KRASA = (50, 200, 120) # Zaļš spēlētājs
 MONETAS_KRASA = (255, 215, 0)    # Zelta monēta
