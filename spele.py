@@ -1,19 +1,16 @@
-# ==============================================================================
-# MONĒTU VĀCĒJS v0.1 (Sākuma spēle 10. klasei ar Pygame)
-# ==============================================================================
-# Pirms palaišanas terminālī uzinstalē pygame:
-#     python -m pip install pygame
-# Vadība: bultiņu taustiņi (← ↑ ↓ →). Mērķis: savākt dzeltenās monētas!
-# ==============================================================================
+
 
 import pygame
 import random
 
+pygame.mixer.pre_init(44100, -16, 2, 512)
 pygame.init()
+pygame.mixer.init()
 
-# --- 1. IESTATĪJUMI (DROŠI MAINI ŠĪS VĒRTĪBAS!) ---
-PLATUMS = 900
-AUGSTUMS = 900
+skana_klikskis = pygame.mixer.Sound("mixkit-game-ball-tap-2073.wav")
+skana_karogs = pygame.mixer.Sound("mixkit-cartoon-laugh-voice-2882.wav")
+skana_spradziens = pygame.mixer.Sound("mixkit-digital-sweep-effect-2631.wav")
+skana_uzvara = pygame.mixer.Sound("mixkit-arabian-mystery-harp-notification-2489.wav")
 
 saraksts=[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
           [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
@@ -51,7 +48,7 @@ rindas=15
 kollonas=15
 minu_sk=25
 
-koordinates=[(r,k) for r in range(rindas) for k in range(kollonas)]
+koordinatas=[(r,k) for r in range(rindas) for k in range(kollonas)]
 
 minu_koordinates=random.sample(koordinatas, minu_sk)
 
@@ -83,7 +80,7 @@ def atvert_laucinu(r, k):
     if not (0 <= r < rindas and 0 <= k < kollonas):
         return
 
-    if saraksts_f[r][k] == True:
+    if saraksts_f[r][k] == True or saraksts_f[r][k] == "karogs":
         return
 
     saraksts_f[r][k] = True
@@ -95,59 +92,100 @@ def atvert_laucinu(r, k):
                     continue
                 atvert_laucinu(r + blakus_rinda, k + blakus_kollona)
 
+def uzvara():
+    for r in range(rindas):
+        for k in range(kollonas):
+            if saraksts[r][k] != -1 and saraksts_f[r][k] != True:
+                return False
+    return True
 
+def atvert_visas_minas():
+    for r in range(rindas):
+        for k in range(kollonas):
+            if saraksts[r][k] == -1:
+                saraksts_f[r][k] = True
 
-FONA_KRASA = (25, 30, 45)        # Tumši zils fons (R, G, B)
-SPELETAJA_KRASA = (50, 200, 120) # Zaļš spēlētājs
-MONETAS_KRASA = (255, 215, 0)    # Zelta monēta
-TEKSTA_KRASA = (255, 255, 255)   # Balts teksts
-ATRUMS = 5                       # Spēlētāja kustības ātrums
+PLATUMS = 900
+AUGSTUMS = 900
+LAUCINA_IZMERS = PLATUMS // kollonas
 
-# --- 2. LOGA UN OBJEKTU IZVEIDE ---
 ekrans = pygame.display.set_mode((PLATUMS, AUGSTUMS))
-pygame.display.set_caption("Monētu vācējs v0.1")
-pulkstenis = pygame.time.Clock()
-fonts = pygame.font.SysFont("Arial", 24, bold=True)
+pygame.display.set_caption("Minesweeper")
+fonts = pygame.font.SysFont("arial", 32, bold=True)
 
-# Spēlētājs un monēta kā taisnstūri: (x, y, platums, augstums)
-speletajs = pygame.Rect(280, 180, 40, 40)
-moneta = pygame.Rect(random.randint(20, PLATUMS - 45), random.randint(50, AUGSTUMS - 45), 25, 25)
-punkti = 0
+mina_bilde = pygame.image.load("mina.png").convert()
+mina_bilde = pygame.transform.scale(mina_bilde, (LAUCINA_IZMERS, LAUCINA_IZMERS))
 
-# --- 3. GALVENAIS SPĒLES CIKLS ---
-darbojas = True
-while darbojas:
-    # A) Notikumu pārbaude (loga aizvēršana)
+tukss_bilde = pygame.image.load("tukss.png").convert()
+tukss_bilde = pygame.transform.scale(tukss_bilde, (LAUCINA_IZMERS, LAUCINA_IZMERS))
+
+atverta_bilde = pygame.image.load("atverta.png").convert()
+atverta_bilde = pygame.transform.scale(atverta_bilde, (LAUCINA_IZMERS, LAUCINA_IZMERS))
+
+CIPARU_BILDES = {}
+for i in range(1, 9):
+    bilde = pygame.image.load(f"{i}.png").convert()
+    bilde = pygame.transform.scale(bilde, (LAUCINA_IZMERS, LAUCINA_IZMERS))
+    CIPARU_BILDES[i] = bilde
+
+def zimet_laukumu():
+    for r in range(rindas):
+        for k in range(kollonas):
+            x = k * LAUCINA_IZMERS
+            y = r * LAUCINA_IZMERS
+
+            if saraksts_f[r][k] == False:
+                ekrans.blit(tukss_bilde, (x, y))
+            elif saraksts_f[r][k] == "karogs":
+                ekrans.blit(tukss_bilde, (x, y))
+                ekrans.blit(mina_bilde, (x, y))
+            else:
+                ekrans.blit(atverta_bilde, (x, y))
+
+                vertiba = saraksts[r][k]
+                if vertiba == -1:
+                    ekrans.blit(mina_bilde, (x, y))
+                elif vertiba > 0:
+                    ekrans.blit(CIPARU_BILDES[vertiba], (x, y))
+spele_notiek = True
+spele_beigusies = False
+
+while spele_notiek:
     for notikums in pygame.event.get():
         if notikums.type == pygame.QUIT:
-            darbojas = False
+            spele_notiek = False
 
-    # B) Spēlētāja kustība ar bultiņām (un loga robežu pārbaude)
-    taustini = pygame.key.get_pressed()
-    if taustini[pygame.K_LEFT] and speletajs.left > 0:
-        speletajs.x -= ATRUMS
-    if taustini[pygame.K_RIGHT] and speletajs.right < PLATUMS:
-        speletajs.x += ATRUMS
-    if taustini[pygame.K_UP] and speletajs.top > 0:
-        speletajs.y -= ATRUMS
-    if taustini[pygame.K_DOWN] and speletajs.bottom < AUGSTUMS:
-        speletajs.y += ATRUMS
+        if notikums.type == pygame.MOUSEBUTTONDOWN and not spele_beigusies:
+            pele_x, pele_y = notikums.pos
+            k = pele_x // LAUCINA_IZMERS
+            r = pele_y // LAUCINA_IZMERS
 
-    # C) Sadursmes pārbaude: vai spēlētājs pieskārās monētai?
-    if speletajs.colliderect(moneta):
-        punkti += 1
-        moneta.x = random.randint(20, PLATUMS - 45)
-        moneta.y = random.randint(50, AUGSTUMS - 45)
+            if notikums.button == 1:
+                if saraksts_f[r][k] == False:
+                    if saraksts[r][k] == -1:
+                        skana_spradziens.play()
+                        atvert_visas_minas()
+                        spele_beigusies = True
+                        pygame.display.set_caption("Minesweeper - ZAUDĒJI!")
+                    else:
+                        skana_klikskis.play()
+                        atvert_laucinu(r, k)
+                        if uzvara():
+                            skana_uzvara.play()
+                            spele_beigusies = True
+                            pygame.display.set_caption("Minesweeper - UZVARĒJI!")
 
-    # D) Zīmēšana uz ekrāna
-    ekrans.fill(FONA_KRASA)
-    pygame.draw.rect(ekrans, SPELETAJA_KRASA, speletajs)
-    pygame.draw.ellipse(ekrans, MONETAS_KRASA, moneta)
+            elif notikums.button == 3:
+                if saraksts_f[r][k] == False:
+                    saraksts_f[r][k] = "karogs"
+                    skana_karogs.play()
+                elif saraksts_f[r][k] == "karogs":
+                    saraksts_f[r][k] = False
+                    skana_karogs.play()
 
-    teksts = fonts.render(f"Punkti: {punkti}", True, TEKSTA_KRASA)
-    ekrans.blit(teksts, (15, 12))
-
+    zimet_laukumu()
     pygame.display.flip()
-    pulkstenis.tick(60)  # 60 kadri sekundē (FPS)
+
+
 
 pygame.quit()
