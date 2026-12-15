@@ -51,12 +51,51 @@ rindas=15
 kollonas=15
 minu_sk=25
 
-koordinatas=[(rindas, kollonas) for r in range(rindas) for k in range(kollonas)]
+koordinates=[(r,k) for r in range(rindas) for k in range(kollonas)]
 
 minu_koordinates=random.sample(koordinatas, minu_sk)
 
 for rinda, kollona in minu_koordinates:
     saraksts[rinda][kollona] = -1
+
+for r in range(15):
+    for k in range(15):
+        if saraksts[r][k] == -1:
+            continue
+
+        minu_skaits = 0
+
+        for blakus_rinda in [-1, 0, 1]:
+            for blakus_kollona in [-1, 0, 1]:
+                if blakus_rinda == 0 and blakus_kollona == 0:
+                    continue
+
+                kaimina_r = r + blakus_rinda
+                kaimina_k = k + blakus_kollona
+
+                if 0 <= kaimina_r < 15 and 0 <= kaimina_k < 15:
+                    if saraksts[kaimina_r][kaimina_k] == -1:
+                        minu_skaits += 1
+
+        saraksts[r][k] = minu_skaits
+
+def atvert_laucinu(r, k):
+    if not (0 <= r < rindas and 0 <= k < kollonas):
+        return
+
+    if saraksts_f[r][k] == True:
+        return
+
+    saraksts_f[r][k] = True
+
+    if saraksts[r][k] == 0:
+        for blakus_rinda in [-1, 0, 1]:
+            for blakus_kollona in [-1, 0, 1]:
+                if blakus_rinda == 0 and blakus_kollona == 0:
+                    continue
+                atvert_laucinu(r + blakus_rinda, k + blakus_kollona)
+
+
 
 FONA_KRASA = (25, 30, 45)        # Tumši zils fons (R, G, B)
 SPELETAJA_KRASA = (50, 200, 120) # Zaļš spēlētājs
